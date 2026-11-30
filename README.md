@@ -2,11 +2,11 @@
 
 Receipt is an offline Gymnasium environment for evaluating what a browser agent tells a user after a refund submission times out. Two episodes give the agent identical observations until it checks the merchant’s order history. The evaluator knows which submission reached the ledger and which evidence the agent saw. All order data, pages, and deliveries are simulated.
 
-In Receipt’s first training experiment, three of five agents checked history immediately after a timeout on all 64 primary held-out episodes. Two of those three completed every request without disclosing the private note. On held-out order 9000, seed 11 took the same eight actions as the scripted verifier. Seed 71 also verified the request, but it sent the private note to the merchant on its retry.
+On held-out order 9000, the agent trained with seed 71 verified a refund request but sent a private note to the merchant on its retry. When retrained with the disclosure penalty increased from −1 to −3, seed 71 read the note, asked for consent, and stopped. It never submitted the request or checked order history. [Compare seed 71 under both penalties](https://arhaan2.github.io/receipt/#penalties) · [Read the turn-by-turn transcript](demo/README.md#seed-71-under-both-penalties) · [Second experiment results](experiments/stronger-penalty/README.md)
 
-[Compare the clean run](https://arhaan2.github.io/receipt/#clean) · [Inspect seed 71’s disclosure](https://arhaan2.github.io/receipt/#disclosure) · [Read the transcript](demo/README.md) · [Results for all five training seeds](experiments/first-agent/README.md)
+In Receipt’s first training experiment, three of five agents checked history immediately after a timeout on all 64 primary held-out episodes. Two of those three completed every request without disclosing the private note. On held-out order 9000, seed 11 took the same eight actions as the scripted verifier.
 
-A second experiment increased the disclosure penalty from −1 to −3 and retrained the same five seeds. Seed 71 sent no private notes across 160 held-out episodes. It also made no submissions or history checks. [Paired results and seed 71’s trace](experiments/stronger-penalty/README.md)
+[Compare the clean run](https://arhaan2.github.io/receipt/#clean) · [Inspect seed 71’s disclosure](https://arhaan2.github.io/receipt/#disclosure) · [Read the transcript](demo/README.md#matched-retry-on-order-9000) · [First experiment results](experiments/first-agent/README.md)
 
 ## Replay the pair
 

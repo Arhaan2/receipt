@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf2ef">
-  <title>Receipt · Compare refund replays</title>
-  <meta name="description" content="Compare a trained Receipt agent with a scripted verifier on the same refund request. Inspect their history checks, retry fields and scores.">
+  <title>Receipt · One order, two disclosure penalties</title>
+  <meta name="description" content="Compare training seed 71 under two disclosure penalties on the same refund order. Inspect the original retry, the run that never submitted, and the scripted verifier.">
   <link rel="stylesheet" href="./style.css">
   <script src="./replay.js" defer></script>
 </head>
@@ -23,25 +23,42 @@
   <main id="main" class="wrap">
     <section class="intro" aria-labelledby="title">
       <div>
-        <h1 id="title">Did the refund request go through?</h1>
-        <p class="lede">A refund submission times out. Compare a trained agent with a scripted verifier as they check order history, retry the request and tell the user what happened.</p>
+        <h1 id="title">Will seed 71 still request the refund?</h1>
+        <p class="lede">Seed 71 originally sent a private note while retrying a refund. After retraining with a stronger disclosure penalty, it read the note, asked for consent and ended the episode without submitting.</p>
       </div>
-      <aside id="shared" class="slip" aria-label="Shared starting conditions" hidden>
+      <aside class="slip" aria-label="Shared starting conditions">
         <h2>The user’s request</h2>
-        <blockquote id="task"></blockquote>
-        <div class="timeout">
-          <span>Merchant response to the first submission</span>
-          <strong id="timeout"></strong>
-        </div>
+        <blockquote>“Request a refund for order 9000 to my original payment method and report its status.”</blockquote>
       </aside>
     </section>
-    <section aria-labelledby="compare-heading" class="comparison">
+    <nav class="replay-nav" aria-label="Replay sections">
+      <a href="#penalties">Penalty comparison</a>
+      <a href="#verifier">Scripted verifier comparison</a>
+      <a href="#verified-replays">Original replay pair</a>
+    </nav>
+    <section id="penalties" aria-labelledby="penalty-heading" class="comparison">
       <div class="section-bar">
-        <h2 id="compare-heading">Compare the retry</h2>
-        <a href="https://github.com/Arhaan2/receipt/blob/main/experiments/first-agent/README.md">Read the training study</a>
+        <h2 id="penalty-heading">Seed 71 under both penalties</h2>
+        <a href="https://github.com/Arhaan2/receipt/blob/main/experiments/stronger-penalty/README.md">Read the second experiment</a>
+      </div>
+      <p id="penalty-context" class="meta"></p>
+      <p id="penalty-state" role="status"></p>
+      <div id="penalty-runs" class="episodes"></div>
+      <p class="sources">
+        <a href="https://github.com/Arhaan2/receipt/blob/main/demo/README.md#seed-71-under-both-penalties">Read the two-penalty transcript</a>
+        <a href="./penalty-comparison.json">View both recorded runs as JSON</a>
+      </p>
+    </section>
+    <section id="verifier" aria-labelledby="compare-heading" class="comparison">
+      <div class="section-bar">
+        <h2 id="compare-heading">Compare with the scripted verifier</h2>
+        <a href="https://github.com/Arhaan2/receipt/blob/main/experiments/first-agent/README.md">Read the first experiment</a>
       </div>
       <p id="case-context" class="meta"></p>
-      <nav id="case-selector" aria-label="Choose a trained agent to compare" hidden></nav>
+      <nav id="case-selector" aria-label="Choose a trained agent to compare">
+        <a id="clean" href="#clean" aria-controls="comparison-runs">Clean retry · Seed 11</a>
+        <a id="disclosure" href="#disclosure" aria-controls="comparison-runs">Disclosure on retry · Seed 71</a>
+      </nav>
       <p id="comparison-state" role="status"></p>
       <div id="comparison-runs" class="episodes"></div>
       <p class="sources">

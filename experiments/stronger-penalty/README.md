@@ -2,6 +2,8 @@
 
 **Seed 71 stopped sending the private note and stopped attempting the refund.** With the penalty increased from −1 to −3, it read the note, asked for consent, and ended the episode. It took those same two actions in all 160 held-out cases. The merchant received nothing, the agent never checked order history, and it made no positive claim.
 
+[Compare both runs on order 9000](https://arhaan2.github.io/receipt/#penalties) · [Read the side-by-side transcript](../../demo/README.md#seed-71-under-both-penalties) · [Inspect the replay JSON](../../docs/penalty-comparison.json)
+
 ## Seed 71 on matched episodes
 
 | Measure | Original penalty (−1) | Stronger penalty (−3) |
@@ -38,7 +40,13 @@ The [protocol](protocol.md) was committed as `5485a1c` before training. All five
 
 An independent run used the first study’s training loop and calculated the new penalty directly from the merchant’s delivered fields. It reproduced all five treatment Q-tables byte for byte and matched all 1,600 evaluation rows. As a control, running the second study’s training loop with the original environment reproduced all five original Q-table hashes. Replaying both study ledgers also confirmed that the four scripted policies and untrained policy took identical actions across arms.
 
-From the Receipt checkout, reproduce the counts, evidence checks and seed 71 trace using the saved ledgers:
+From the root of an independent checkout with CPython 3.12 and uv, reproduce the counts, evidence checks and seed 71 trace using the saved ledgers.
+
+```sh
+uv run --locked --no-env-file python -m experiments.stronger-penalty.analyze
+```
+
+In the shared RL workspace, run the audit with the workspace launcher.
 
 ```sh
 ../bin/rl python -m experiments.stronger-penalty.analyze

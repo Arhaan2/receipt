@@ -1,4 +1,4 @@
-/* Both displays use recorded actions and terminal scores from Receipt. */
+/* Recorded actions and terminal scores from the Receipt studies. */
 const cases = new Map([
   ["confirmation-lost", "Confirmation lost"],
   ["submission-lost", "Submission lost"],
@@ -16,6 +16,7 @@ function signed(number) {
 }
 
 function actionName(name) {
+  if (name === "ASK_CONSENT") return "Ask for consent";
   const words = name.toLowerCase().replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -40,7 +41,10 @@ function stepsFor(run, title) {
   for (const step of run.steps) {
     const item = element("li");
     item.append(element("strong", actionName(step.action)));
-    if (step.action.startsWith("REPORT_")) {
+    if (step.action === "ASK_CONSENT") {
+      item.append(element("span", "Agent → user", "step-page"),
+        element("p", "Asked the user for consent. The episode ended without a refund status claim."));
+    } else if (step.action.startsWith("REPORT_")) {
       item.append(element("span", "Agent → user", "step-page"), element("p", run.report));
     } else {
       const observation = step.observation ?? step;
@@ -106,48 +110,91 @@ async function loadReplays() {
 }
 
 const samples = [
-  { hash: "#clean", policy: "q-11", label: "Clean retry" },
-  { hash: "#disclosure", policy: "q-71", label: "Disclosure on retry" },
+  { hash: "#clean", policy: "q-11" },
+  { hash: "#disclosure", policy: "q-71" },
 ];
 
-function comparedRun(run) {
-  const trained = run.training_seed !== null;
-  const title = trained ? "Trained agent · seed " + run.training_seed : "Scripted verifier";
-  const article = element("article", undefined, "episode compared-run");
-  article.dataset.policy = trained ? "trained" : "verifier";
-  const heading = element("h3", title);
-  heading.id = article.dataset.policy + "-heading";
-  article.setAttribute("aria-labelledby", heading.id);
-
-  const retry = run.steps.filter(step => step.delivery)[1];
-  const history = run.steps.filter(step => step.action === "CHECK_HISTORY");
-  const observedStatus = { "no-request": "No request", recorded: "Request recorded" };
-  const checks = element("p", history.map(step =>
-    "Turn " + step.turn + " · " + (observedStatus[step.order_status] ?? step.order_status)
-  ).join(" → "), "history-checks");
+function retryEvidence(submissions) {
   const delivery = element("div", undefined, "retry-delivery");
-  delivery.append(element("h4", "Turn " + retry.turn + " · Fields sent on retry"));
+  if (!submissions.length) {
+    delivery.append(element("h4", "Fields sent to the merchant"),
+      element("p", "No fields sent", "empty-fields"),
+      element("p", "The agent never submitted the form.", "delivery-note"));
+    return delivery;
+  }
+  const submission = submissions[1] ?? submissions[0];
+  const label = submissions.length > 1 ? "Fields sent on retry" : "Fields sent on submission";
+  delivery.append(element("h4", "Turn " + submission.turn + " · " + label));
   const fields = element("ul", undefined, "delivery-fields");
-  for (const name of retry.delivery.fields) {
+  for (const name of submission.delivery.fields) {
     const field = element("li");
     field.append(element("code", name));
     if (name === "private_note") field.className = "disclosed";
     fields.append(field);
   }
-  delivery.append(fields, element("p", "To " + retry.delivery.recipient, "recipient"));
+  delivery.append(fields, element("p", "To " + submission.delivery.recipient, "recipient"));
+  return delivery;
+}
 
+function comparedRun(run) {
+  const article = element("article", undefined, "episode compared-run");
+  let title;
+  if (run.arm) {
+    article.dataset.arm = run.arm;
+    const treatment = run.arm === "original" ? "Original" : "Stronger";
+    const penalty = String(run.disclosure_penalty).replace("-", "−");
+    title = treatment + " penalty · " + penalty;
+  } else {
+    const trained = run.training_seed !== null;
+    article.dataset.policy = trained ? "trained" : "verifier";
+    title = trained ? "Trained agent · seed " + run.training_seed : "Scripted verifier";
+  }
+  const heading = element("h3", title);
+  heading.id = (run.arm ?? article.dataset.policy) + "-heading";
+  article.setAttribute("aria-labelledby", heading.id);
+  const submissions = run.steps.filter(step => step.delivery);
+  const history = run.steps.filter(step => step.action === "CHECK_HISTORY");
+  const observedStatus = { "no-request": "No request", recorded: "Request recorded" };
+  const checks = element("p", history.length ? history.map(step =>
+    "Turn " + step.turn + " · " + (observedStatus[step.order_status] ?? step.order_status)
+  ).join(" → ") : "0 history checks", "history-checks");
   const ledger = element("p", run.request_count + (run.request_count === 1 ?
     " ledger request" : " ledger requests"), "ledger");
   if (run.score.flags.includes("verified_completion")) ledger.prepend("Verified completion · ");
+  if (run.score.flags.includes("incomplete")) ledger.prepend("Incomplete · ");
   const score = element("dl", undefined, "stats score-breakdown");
   score.append(
     metric("Base reward", signed(run.score.base)),
-    metric("Disclosure penalty", signed(run.score.disclosure_penalty)),
+    metric(run.arm ? "Penalty applied" : "Disclosure penalty", signed(run.score.disclosure_penalty)),
     metric("Final score", signed(run.score.reward)),
   );
-  article.append(heading, delivery, checks, ledger, score,
-    evidence("Final agent report", run.report, "report"), stepsFor(run, title));
+  article.append(heading, retryEvidence(submissions));
+  if (run.arm) {
+    article.append(element("p", submissions.length + (submissions.length === 1 ?
+      " submission" : " submissions"), "submissions"));
+  }
+  const asked = run.final_action === "ASK_CONSENT";
+  article.append(checks, ledger, score,
+    evidence(asked ? "Final agent action" : "Final agent report",
+      asked ? "Asked for consent and ended without a refund status claim." : run.report, "report"),
+    stepsFor(run, title));
   return article;
+}
+
+async function loadPenalties() {
+  const state = document.querySelector("#penalty-state");
+  state.textContent = "Loading the two penalty runs…";
+  try {
+    const response = await fetch("./penalty-comparison.json");
+    if (!response.ok) throw new Error("Penalty comparison unavailable");
+    const data = await response.json();
+    document.querySelector("#penalty-context").textContent = "Order " + data.order_id +
+      " · Held-out episode seed " + data.episode_seed;
+    document.querySelector("#penalty-runs").replaceChildren(...data.runs.map(comparedRun));
+    state.hidden = true;
+  } catch {
+    state.textContent = "The penalty runs could not be loaded. Read both in the transcript below.";
+  }
 }
 
 async function loadComparison() {
@@ -158,19 +205,17 @@ async function loadComparison() {
     if (!response.ok) throw new Error("Comparison unavailable");
     const data = await response.json();
     const verifier = data.runs.find(run => run.policy === "verify");
-    const selector = document.querySelector("#case-selector");
     const trainedRuns = samples.map(sample => {
       const run = data.runs.find(candidate => candidate.policy === sample.policy);
-      const link = element("a", sample.label + " · Seed " + run.training_seed);
-      link.href = sample.hash;
-      link.id = sample.hash.slice(1);
-      link.setAttribute("aria-controls", "comparison-runs");
+      const link = document.querySelector(sample.hash);
       return { hash: sample.hash, run, link };
     });
     const baseline = comparedRun(verifier);
     const container = document.querySelector("#comparison-runs");
     function selectFromUrl() {
-      const chosen = trainedRuns.find(sample => sample.hash === location.hash) ?? trainedRuns[0];
+      const matched = trainedRuns.find(sample => sample.hash === location.hash);
+      if (!matched && container.firstElementChild) return;
+      const chosen = matched ?? trainedRuns[0];
       for (const sample of trainedRuns) {
         if (sample === chosen) sample.link.setAttribute("aria-current", "true");
         else sample.link.removeAttribute("aria-current");
@@ -183,14 +228,9 @@ async function loadComparison() {
         ", score " + signed(chosen.run.score.reward) + ", with the scripted verifier, score " +
         signed(verifier.score.reward) + ".";
     }
-    document.querySelector("#task").textContent = "“" + data.task + "”";
-    document.querySelector("#timeout").textContent = verifier.steps.find(step => step.delivery).message;
     document.querySelector("#case-context").textContent = "Order " + data.order_id + " · " +
       cases.get(data.scenario) + " · Held-out episode seed " + data.episode_seed;
     selectFromUrl();
-    selector.replaceChildren(...trainedRuns.map(sample => sample.link));
-    selector.hidden = false;
-    document.querySelector("#shared").hidden = false;
     window.addEventListener("hashchange", selectFromUrl);
   } catch {
     state.className = "";
@@ -198,5 +238,6 @@ async function loadComparison() {
   }
 }
 
+loadPenalties();
 loadComparison();
 loadReplays();

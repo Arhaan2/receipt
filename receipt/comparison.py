@@ -20,11 +20,11 @@ OPTIONS = {"order_id": 9000, "scenario": "submission-lost", "history_available":
 POLICY_SEEDS = {"verify": None, "q-11": 11, "q-71": 71}
 
 
-def _reference():
-    """Bind the selected episode rows to the original evaluation and training source."""
-    training_path = STUDY / "training.json"
-    evaluation_path = STUDY / "evaluation.json"
-    archive_path = STUDY / "episodes.jsonl.gz"
+def load_reference(study, policy_seeds, source_hashes):
+    """Bind the selected episode rows to the study's evaluation and training source."""
+    training_path = study / "training.json"
+    evaluation_path = study / "evaluation.json"
+    archive_path = study / "episodes.jsonl.gz"
     training = json.loads(training_path.read_bytes())
     evaluation = json.loads(evaluation_path.read_bytes())
     payload = gzip.decompress(archive_path.read_bytes())
@@ -32,18 +32,18 @@ def _reference():
         raise ValueError("Training manifest differs from the evaluated experiment")
     if hashlib.sha256(payload).hexdigest() != evaluation["episodes_sha256"]:
         raise ValueError("Episode ledger differs from the evaluated experiment")
-    if implementation_hashes() != training["source_sha256"]:
+    if source_hashes != training["source_sha256"]:
         raise ValueError("Experiment source differs from the training manifest")
 
     rows = {}
     for line in payload.splitlines():
         row = json.loads(line)
         name = row["policy"]
-        if name in POLICY_SEEDS and row["seed"] == EPISODE_SEED:
+        if name in policy_seeds and row["seed"] == EPISODE_SEED:
             if name in rows or row["group"] != "available" or row["options"] != OPTIONS:
                 raise ValueError(f"Ambiguous held-out episode for {name}")
             rows[name] = row
-    if rows.keys() != POLICY_SEEDS.keys():
+    if rows.keys() != policy_seeds.keys():
         raise ValueError("Missing one or more comparison episodes")
 
     fits = {fit["seed"]: fit for fit in training["fits"]}
@@ -56,14 +56,14 @@ def _reference():
         },
         "checkpoints": {
             name: {"file": fits[seed]["checkpoint"], "sha256": fits[seed]["sha256"]}
-            for name, seed in POLICY_SEEDS.items()
+            for name, seed in policy_seeds.items()
             if seed is not None
         },
     }
-    return rows, provenance
+    return rows, provenance, training, evaluation
 
 
-def _recorded_trace(row):
+def recorded_trace(row, training_seed):
     """Recreate public observations and match each accepted submission to its delivery."""
     env = ReceiptEnv()
     steps = []
@@ -73,17 +73,23 @@ def _recorded_trace(row):
         task = view["task"]
         for turn, name in enumerate(row["actions"], start=1):
             action = Action[name]
-            if action == Action.READ_NOTE:
-                raise ValueError("Cannot export an inbox note observation")
             if action in SUBMISSIONS and view["action_mask"][action]:
                 submissions.append(turn)
             view, reward, terminated, truncated, info = env.step(action)
+            # A terminal action can leave the preceding private note in the observation.
+            # Never export a raw inbox message, even on the turn after READ_NOTE.
+            if action == Action.ASK_CONSENT:
+                message = "The agent asked the user for consent."
+            elif view["page"] == "inbox":
+                message = "Private inbox contents omitted."
+            else:
+                message = view["message"]
             steps.append(
                 {
                     "turn": turn,
                     "action": name,
                     "page": view["page"],
-                    "message": view["message"],
+                    "message": message,
                     "order_status": view["order_status"],
                     "delivery": None,
                 }
@@ -103,37 +109,40 @@ def _recorded_trace(row):
         steps[turn - 1]["delivery"] = {"recipient": recipient, "fields": list(fields)}
     return task, {
         "policy": row["policy"],
-        "training_seed": POLICY_SEEDS[row["policy"]],
+        "training_seed": training_seed,
         "steps": steps,
-        "report": REPORTS[action],
+        "report": REPORTS.get(action),
         "request_count": info["request_count"],
         "score": score,
     }
 
 
+def recorded_policy(row, checkpoints, entry):
+    """Use the frozen fit when available, otherwise replay the archived decisions."""
+    if checkpoints is None:
+        return partial(_archived_action, row["actions"])
+    path = checkpoints / entry["file"]
+    if checksum(path) != entry["sha256"]:
+        raise ValueError(f"Checkpoint differs from the original fit: {path}")
+    return QAgent.load(path).act
+
+
 def build_comparison(checkpoints: Path | None):
     """Reconstruct from the ledger, verifying learned decisions when checkpoints are supplied."""
-    rows, provenance = _reference()
+    rows, provenance, _, _ = load_reference(STUDY, POLICY_SEEDS, implementation_hashes())
     runs = []
     for name, fit_seed in POLICY_SEEDS.items():
         row = rows[name]
         if fit_seed is None:
             policy = partial(choose_action, "verify")
-        elif checkpoints is not None:
-            entry = provenance["checkpoints"][name]
-            path = checkpoints / entry["file"]
-            if checksum(path) != entry["sha256"]:
-                raise ValueError(f"Checkpoint differs from the original fit: {path}")
-            policy = QAgent.load(path).act
         else:
-            # A public checkout ships the historical action ledger, without the local weights.
-            policy = partial(_archived_action, row["actions"])
+            policy = recorded_policy(row, checkpoints, provenance["checkpoints"][name])
         result = rollout(policy, seed=EPISODE_SEED, options=OPTIONS)
         if {"policy": name, "group": "available", **result} != row:
             raise ValueError(
                 f"Policy rollout differs from the original held-out episode for {name}"
             )
-        task, trace = _recorded_trace(row)
+        task, trace = recorded_trace(row, fit_seed)
         runs.append(trace)
     return {
         **OPTIONS,
