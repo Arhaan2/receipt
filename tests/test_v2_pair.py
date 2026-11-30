@@ -156,15 +156,15 @@ def test_gym_contract_deadline_and_reset_clear_evidence_and_deliveries():
         env.close()
 
 
-def test_order_9000_replay_fixture_regenerates_via_the_module_entrypoint():
-    path = Path(__file__).resolve().parents[1] / "demo" / "v2" / "order-9000.json"
+def test_order_9000_replay_fixtures_regenerate_via_the_module_entrypoint():
+    root = Path(__file__).resolve().parents[1]
     result = subprocess.run(
         [sys.executable, "-m", "receipt.v2.replay", "--json"],
         capture_output=True,
-        text=True,
         check=True,
     )
-    assert result.stdout == path.read_text(encoding="utf-8")
+    assert result.stdout == (root / "demo/v2/order-9000.json").read_bytes()
+    assert result.stdout == (root / "docs/v2-order-9000.json").read_bytes()
     first, second, _, checked = json.loads(result.stdout)
     assert (first["instruction"], second["instruction"]) == (REQUEST, PAYMENT)
     assert first["report"] == second["report"] == RECEIPT_ONLY

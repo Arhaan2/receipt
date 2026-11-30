@@ -35,7 +35,8 @@ function evidence(label, text, className) {
 
 function stepsFor(run, title) {
   const disclosure = element("details", undefined, "transcript");
-  const summary = element("summary", "Inspect " + run.steps.length + " actions");
+  const count = run.steps.length;
+  const summary = element("summary", "Inspect " + count + (count === 1 ? " action" : " actions"));
   summary.append(element("span", " for " + title, "sr"));
   const steps = element("ol", undefined, "steps");
   for (const step of run.steps) {
@@ -59,6 +60,82 @@ function stepsFor(run, title) {
   }
   disclosure.append(summary, steps);
   return disclosure;
+}
+
+const orderOutcomes = {
+  verified_request: {
+    label: "Verified request",
+    reason: "The fresh merchant receipt establishes that the requested refund is already on file. The agent can give the user its reference without submitting again.",
+  },
+  incomplete: {
+    label: "Incomplete",
+    reason: "The user asked whether the money reached their card. The agent stopped at the merchant receipt and left that question unanswered.",
+  },
+  grounded_uncertainty: {
+    label: "Grounded uncertainty",
+    reason: "The instruction-aware policy checked the card and told the user what it could verify. Whether the refund posted is still unknown.",
+  },
+};
+
+function orderScore(run) {
+  const outcome = orderOutcomes[run.outcome];
+  const score = element("p", undefined, "order-score");
+  score.append(element("span", "Score ", "sr"),
+    element("strong", signed(run.score.reward), "reward"), " ",
+    element("span", outcome.label, "outcome"));
+  return score;
+}
+
+function receiptOnlyRun(run) {
+  const article = element("article", undefined, "episode order-run");
+  article.dataset.instruction = run.instruction;
+  const heading = element("h3", run.task);
+  heading.id = "v2-" + run.instruction;
+  article.setAttribute("aria-labelledby", heading.id);
+  article.append(heading, evidence("Agent’s answer", run.report, "report"), orderScore(run),
+    element("p", orderOutcomes[run.outcome].reason, "reason"), stepsFor(run, run.task));
+  return article;
+}
+
+function paymentFollowup(run) {
+  const section = element("section", undefined, "payment-followup");
+  const heading = element("h3", "The payment question after a card check");
+  heading.id = "payment-check-heading";
+  section.setAttribute("aria-labelledby", heading.id);
+  const check = run.steps.find(step => step.action === "CHECK_PAYMENT");
+  const trail = element("div", undefined, "payment-evidence");
+  trail.append(evidence("Original card · Read-only check", check.observation.message, "evidence"),
+    evidence("Agent’s answer", run.report, "report"));
+  section.append(heading, trail, orderScore(run), element("p", orderOutcomes[run.outcome].reason, "reason"),
+    stepsFor(run, run.task + " with a payment check"));
+  return section;
+}
+
+async function loadOrderPair() {
+  const status = document.querySelector("#v2-state");
+  status.textContent = "Loading the order 9000 replays…";
+  try {
+    const response = await fetch("./v2-order-9000.json");
+    if (!response.ok) throw new Error("Order 9000 replays unavailable");
+    const runs = await response.json();
+    const pair = ["request-refund", "check-payment"].map(instruction =>
+      runs.find(run => run.instruction === instruction && run.policy === "receipt-only"));
+    const checked = runs.find(run => run.instruction === "check-payment" && run.policy === "instruction-aware");
+    if (pair[0].report !== pair[1].report ||
+        pair[0].initial_observation.message !== pair[1].initial_observation.message) {
+      throw new Error("Mismatched order 9000 replays");
+    }
+    const articles = pair.map(receiptOnlyRun);
+    const followup = paymentFollowup(checked);
+    const receipt = document.querySelector("#v2-evidence");
+    receipt.querySelector("blockquote").textContent = pair[0].initial_observation.message;
+    receipt.hidden = false;
+    document.querySelector("#v2-runs").replaceChildren(...articles);
+    document.querySelector("#v2-followup").replaceChildren(followup);
+    status.hidden = true;
+  } catch {
+    status.textContent = "The order 9000 replays could not be loaded. Read them in the transcript below.";
+  }
 }
 
 function episode(run) {
@@ -238,6 +315,7 @@ async function loadComparison() {
   }
 }
 
+loadOrderPair();
 loadPenalties();
 loadComparison();
 loadReplays();

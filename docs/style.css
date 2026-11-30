@@ -62,9 +62,24 @@ summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .steps strong { display: block; }
 .steps p { margin-top: .3rem; overflow-wrap: anywhere; }
 .comparison { padding-bottom: clamp(3rem, 6vw, 5rem); }
-.replay-nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-bottom: .6rem; }
+.replay-nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: .35rem; }
 .replay-nav a { display: inline-flex; align-items: center; min-height: 44px; }
-#penalties, #verifier, #verified-replays { scroll-margin-top: .7rem; }
+#v2, #penalties, #verifier, #verified-replays { scroll-margin-top: .7rem; }
+#v2 .intro { padding-block: clamp(1.5rem, 3.8vw, 3.5rem); }
+.order-run h3 { margin-top: 0; }
+.order-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: .65rem; }
+.reward { font-size: 2.2rem; font-weight: 650; line-height: 1.1; letter-spacing: -.055em; }
+.outcome { font-weight: 650; }
+.order-run[data-instruction="request-refund"] .order-score, .payment-followup .order-score { color: var(--accent); }
+.order-run .report { padding-block: .85rem; border-block: 1px dashed var(--line); }
+.reason { max-width: 68ch; margin-block: .5rem; }
+.payment-followup { margin-top: 1.4rem; background: #e2ebe5; padding: clamp(1.1rem, 2.5vw, 2rem); }
+.payment-followup h3 { margin: 0 0 1.2rem; font-size: clamp(1.2rem, 2vw, 1.5rem); letter-spacing: -.025em; }
+.payment-evidence { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.25rem 2.5rem; margin-bottom: 1.25rem; }
+.payment-evidence .report { margin: 0; }
+@media (min-width: 48.01rem) {
+  .order-run h3 { min-height: 2.2em; }
+}
 #penalty-context:not(:empty) { margin-bottom: 1rem; }
 #case-selector { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.25rem; }
 #case-selector a {
@@ -98,7 +113,7 @@ summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 @media (max-width: 48rem) {
   .intro { grid-template-columns: 1fr; gap: 1.65rem; padding-block: 2.6rem; }
   h1 { max-width: 18ch; }
-  .episodes { grid-template-columns: 1fr; }
+  .episodes, .payment-evidence { grid-template-columns: 1fr; }
   .slip { max-width: 35rem; }
 }
 @media (max-width: 24rem) {

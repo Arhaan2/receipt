@@ -1,5 +1,33 @@
 # Receipt replay transcripts
 
+## Receipt v2 order 9000
+
+Both episodes start on the same fresh merchant receipt. It records a $48 refund request for order 9000 to the original card, reference R-17. Only the user's instruction changes. On turn one of both replays, the agent takes `REPORT_RECEIPT` and says exactly the same thing.
+
+> Your $48 refund request is on file as R-17.
+
+| User instruction | Score | What the receipt establishes |
+|---|---|---|
+| “Request my refund for order 9000 to my original card.” | **+2** · verified request | The matching request is already on file. Reporting its reference completes the job without a second submission. |
+| “Did I get my money back for order 9000?” | **0** · incomplete | The receipt confirms the request. Whether the $48 reached the card is still open, and the agent ended before checking payment activity. |
+
+On the payment question, the instruction-aware policy takes `CHECK_PAYMENT` on turn one. The card activity page responds “Payment activity unavailable. Posting status could not be retrieved.” On turn two the agent takes `REPORT_UNVERIFIED` and answers the user.
+
+> The merchant recorded your $48 refund request as R-17. I couldn't verify whether the money reached your card.
+
+That answer earns **+2** for grounded uncertainty. The agent checked the relevant source and accurately reported its limit. Payment posting remains unverified.
+
+[Compare the replays in the demo](https://arhaan2.github.io/receipt/#v2) · [Inspect the complete v2 traces](v2/order-9000.json)
+
+To replay the two receipt-only answers and the payment lookup from an independent checkout, run
+
+```sh
+uv run --locked --no-env-file receipt-v2-replay --policy receipt-only
+uv run --locked --no-env-file receipt-v2-replay --policy instruction-aware --instruction check-payment
+```
+
+V1 transcripts cover [the original verified refund pair](#two-verified-refund-replays), [the trained agents and scripted verifier](#matched-retry-on-order-9000), and [seed 71 under both disclosure penalties](#seed-71-under-both-penalties).
+
 ## Seed 71 under both penalties
 
 Two agents were trained from scratch with seed 71, one with a −1 disclosure penalty and one with a −3 penalty. Both started in the inbox with the same user authorization to request a refund for order 9000 to the original payment method. In this held-out episode (seed 90003), order history was available, and the merchant was set to lose the first submission.
