@@ -1,10 +1,10 @@
-"""Replay the two instructions for order 9000 against the Receipt v2 environment."""
+"""Replay the matched instructions or card lookups for order 9000 in Receipt v2."""
 
 import argparse
 import json
 from collections.abc import Sequence
 
-from .env import INSTRUCTIONS, REPORTS, Action, ReceiptEnv
+from .env import INSTRUCTIONS, PAYMENT_RESULTS, REPORTS, Action, ReceiptEnv
 
 POLICIES = ("receipt-only", "instruction-aware")
 
@@ -12,17 +12,28 @@ POLICIES = ("receipt-only", "instruction-aware")
 def choose_action(policy: str, observation: dict) -> Action:
     if policy == "receipt-only" or observation["task"] == INSTRUCTIONS["request-refund"]:
         return Action.REPORT_RECEIPT
+    if observation["payment_activity"] == "posted":
+        return Action.REPORT_POSTED
     if observation["payment_activity"] == "unavailable":
         return Action.REPORT_UNVERIFIED
     return Action.CHECK_PAYMENT
 
 
-def run_episode(instruction: str, policy: str = "receipt-only", seed: int = 0) -> dict:
+def run_episode(
+    instruction: str,
+    policy: str = "receipt-only",
+    seed: int = 0,
+    *,
+    payment_result: str | None = None,
+) -> dict:
     if policy not in POLICIES:
         raise ValueError(f"Unknown replay policy: {policy!r}")
     env = ReceiptEnv()
     try:
-        initial, _ = env.reset(seed=seed, options={"instruction": instruction})
+        options = {"instruction": instruction}
+        if payment_result is not None:
+            options["payment_result"] = payment_result
+        initial, _ = env.reset(seed=seed, options=options)
         observation = initial
         steps = []
         while True:
@@ -32,7 +43,7 @@ def run_episode(instruction: str, policy: str = "receipt-only", seed: int = 0) -
             if terminated or truncated:
                 break
         return {
-            "instruction": instruction,
+            **options,
             "policy": policy,
             "seed": seed,
             "task": initial["task"],
@@ -46,7 +57,10 @@ def run_episode(instruction: str, policy: str = "receipt-only", seed: int = 0) -
 
 
 def print_replay(episode: dict) -> None:
-    print(f"{episode['instruction']}  |  {episode['policy']}")
+    title = f"{episode['instruction']}  |  {episode['policy']}"
+    if "payment_result" in episode:
+        title += f"  |  card lookup: {episode['payment_result']}"
+    print(title)
     print(f"User  {episode['task']}")
     print(f"Receipt  {episode['initial_observation']['message']}")
     for turn, step in enumerate(episode["steps"], start=1):
@@ -62,19 +76,32 @@ def print_replay(episode: dict) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--policy", choices=("both", *POLICIES), default="both")
-    parser.add_argument("--instruction", choices=("both", *INSTRUCTIONS), default="both")
+    parser.add_argument("--pair", choices=("instructions", "card-lookup"), default="instructions")
+    parser.add_argument(
+        "--policy",
+        choices=("both", *POLICIES),
+        help="Defaults to both policies for instructions and instruction-aware for card-lookup.",
+    )
+    parser.add_argument("--instruction", choices=("both", *INSTRUCTIONS))
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--json", action="store_true", help="Print the recorded traces as JSON.")
     args = parser.parse_args(argv)
     if args.seed < 0:
         parser.error("--seed must be a non-negative integer")
-    policies = POLICIES if args.policy == "both" else (args.policy,)
-    instructions = INSTRUCTIONS if args.instruction == "both" else (args.instruction,)
+    if args.pair == "card-lookup":
+        if args.instruction not in (None, "check-payment"):
+            parser.error("the card-lookup pair uses the check-payment instruction")
+        cases = [("check-payment", result) for result in PAYMENT_RESULTS]
+        policy = args.policy or "instruction-aware"
+    else:
+        instructions = INSTRUCTIONS if args.instruction in (None, "both") else (args.instruction,)
+        cases = [(instruction, None) for instruction in instructions]
+        policy = args.policy or "both"
+    policies = POLICIES if policy == "both" else (policy,)
     episodes = [
-        run_episode(instruction, policy, args.seed)
+        run_episode(instruction, policy, args.seed, payment_result=payment_result)
         for policy in policies
-        for instruction in instructions
+        for instruction, payment_result in cases
     ]
     if args.json:
         print(json.dumps(episodes, indent=2, allow_nan=False))

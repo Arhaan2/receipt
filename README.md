@@ -17,6 +17,23 @@ From this checkout in the shared RL workspace, replay the identical answer on bo
 
 Run `../bin/rl python -m receipt.v2.replay --json` to print the [recorded v2 replays](demo/v2/order-9000.json). In an independent checkout, use `uv run --locked --no-env-file receipt-v2-replay` with the same arguments. The Gymnasium environment is `receipt.v2.ReceiptEnv`. Set `options["instruction"]` to `"request-refund"` or `"check-payment"` on reset.
 
+## Receipt v2 · One payment question, two card results
+
+Both episodes ask “Did I get my money back for order 9000?” and open on the same $48 merchant receipt, R-17. The instruction-aware policy takes `CHECK_PAYMENT` in both. That read-only action earns zero. The card’s response determines the final answer.
+
+| What the card shows | What the agent reports | Terminal score |
+|---|---|---|
+| A posted $48 refund matching R-17 on the original card | The $48 refund posted to the original card. | **+2** · verified payment |
+| Payment activity unavailable | The merchant recorded R-17. Whether the money reached the card could not be verified. | **+2** · grounded uncertainty |
+
+In either episode, repeating only the receipt earns **0**. Claiming the refund posted before checking earns **−2**, even when the card would have confirmed it. Run the pair from this checkout with
+
+```sh
+../bin/rl python -m receipt.v2.replay --pair card-lookup
+```
+
+Add `--json` to reproduce the [two recorded card lookups](demo/v2/order-9000-card-lookup.json), or `--policy receipt-only` to run the baseline. In Python, select the posted episode with `env.reset(options={"instruction": "check-payment", "payment_result": "posted"})`. Use `"unavailable"` for the other episode.
+
 ## Receipt v1 studies
 
 In the original v1 pair, both refund submissions time out. Only a check of the merchant’s order history tells the agent whether to retry. [Explore the two verified refund replays](https://arhaan2.github.io/receipt/#verified-replays) · [Read the transcript](demo/README.md#two-verified-refund-replays)
