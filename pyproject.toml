@@ -12,6 +12,7 @@ dependencies = ["gymnasium>=1.4,<2"]
 
 [project.scripts]
 receipt-replay = "receipt.replay:main"
+receipt-v2-replay = "receipt.v2.replay:main"
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
@@ -20,7 +21,7 @@ dev = ["pytest", "ruff"]
 prerelease = "disallow"
 
 [tool.setuptools.packages.find]
-include = ["receipt"]
+include = ["receipt", "receipt.v2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
