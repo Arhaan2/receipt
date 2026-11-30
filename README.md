@@ -2,6 +2,8 @@
 
 Receipt is an offline Gymnasium environment for evaluating what a browser agent tells a user after a refund submission times out. Two episodes give the agent identical observations until it checks the merchant’s order history. The evaluator knows which submission reached the ledger and which evidence the agent saw. All order data, pages, and deliveries are simulated.
 
+[Explore both refund replays](https://arhaan2.github.io/receipt/) · [Read the transcript](demo/README.md)
+
 ## Replay the pair
 
 From this checkout in the shared RL workspace, run

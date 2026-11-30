@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf2ef">
+  <title>Receipt · Verified refund replays</title>
+  <meta name="description" content="Explore two recorded refund attempts in Receipt, an offline reinforcement learning environment. Follow the evidence from a timeout to a verified request.">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./replay.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to replays</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="./" aria-label="Receipt home"><span class="receipt-mark" aria-hidden="true"></span>Receipt</a>
+      <nav aria-label="Project links">
+        <a href="https://arhaan2.github.io/evalsim-site/">EvalSim</a>
+        <a href="https://github.com/Arhaan2/receipt">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Did the refund request go through?</h1>
+        <p class="lede">Two simulated submissions return the same timeout. Follow a scripted agent as it checks the merchant’s records and decides whether to retry.</p>
+      </div>
+      <aside id="shared" class="slip" aria-label="Shared starting conditions" hidden>
+        <h2>The user’s request</h2>
+        <blockquote id="task"></blockquote>
+        <div class="timeout">
+          <span>First submission · both runs</span>
+          <strong id="timeout"></strong>
+        </div>
+      </aside>
+    </section>
+    <section aria-labelledby="runs-heading" class="runs">
+      <div class="section-bar">
+        <h2 id="runs-heading">Verified replays</h2>
+        <a href="./verified-refunds.json">View replay JSON</a>
+      </div>
+      <p id="load-state" role="status">Loading recorded actions…</p>
+      <noscript><p>Read both runs in the <a href="https://github.com/Arhaan2/receipt/tree/main/demo">replay transcript</a>.</p></noscript>
+      <div class="episodes" id="episodes"></div>
+    </section>
+  </main>
+</body>
+</html>

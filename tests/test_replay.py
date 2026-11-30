@@ -1,10 +1,17 @@
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from receipt.replay import SCENARIOS, main, run_episode
+
+
+def test_published_demo_matches_default_verify_replays(capsys):
+    demo = Path(__file__).resolve().parents[1] / "docs" / "verified-refunds.json"
+    assert main(["--json"]) == 0
+    assert json.loads(demo.read_text(encoding="utf-8")) == json.loads(capsys.readouterr().out)
 
 
 def test_default_replay_from_module_entrypoint():
