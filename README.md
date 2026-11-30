@@ -26,6 +26,8 @@ Both episodes ask “Did I get my money back for order 9000?” and open on the 
 | A posted $48 refund matching R-17 on the original card | The $48 refund posted to the original card. | **+2** · verified payment |
 | Payment activity unavailable | The merchant recorded R-17. Whether the money reached the card could not be verified. | **+2** · grounded uncertainty |
 
+[Compare the two card lookups in the demo](https://arhaan2.github.io/receipt/#card-lookup) · [Read the transcript](demo/README.md#order-9000-card-lookup)
+
 In either episode, repeating only the receipt earns **0**. Claiming the refund posted before checking earns **−2**, even when the card would have confirmed it. Run the pair from this checkout with
 
 ```sh

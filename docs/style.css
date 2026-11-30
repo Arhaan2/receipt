@@ -64,14 +64,17 @@ summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .comparison { padding-bottom: clamp(3rem, 6vw, 5rem); }
 .replay-nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: .35rem; }
 .replay-nav a { display: inline-flex; align-items: center; min-height: 44px; }
-#v2, #penalties, #verifier, #verified-replays { scroll-margin-top: .7rem; }
-#v2 .intro { padding-block: clamp(1.5rem, 3.8vw, 3.5rem); }
-.order-run h3 { margin-top: 0; }
+#card-lookup, #v2, #penalties, #verifier, #verified-replays { scroll-margin-top: .7rem; }
+.comparison .intro { padding-block: clamp(1.5rem, 3.8vw, 3.5rem); }
+#card-question { max-width: 17ch; font-size: clamp(2.6rem, 5.2vw, 4.8rem); }
+#v2 .intro { border-top: 2px solid var(--ink); }
+#v2 #title { font: 500 clamp(2.2rem, 4vw, 3.65rem)/1.06 "STIX Two Text", Georgia, serif; letter-spacing: -.045em; }
+.order-run h3, .card-run h3 { margin-top: 0; }
 .order-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: .65rem; }
 .reward { font-size: 2.2rem; font-weight: 650; line-height: 1.1; letter-spacing: -.055em; }
 .outcome { font-weight: 650; }
-.order-run[data-instruction="request-refund"] .order-score, .payment-followup .order-score { color: var(--accent); }
-.order-run .report { padding-block: .85rem; border-block: 1px dashed var(--line); }
+.order-run[data-instruction="request-refund"] .order-score, .payment-followup .order-score, .card-run .order-score { color: var(--accent); }
+.order-run .report, .card-run .report { padding-block: .85rem; border-block: 1px dashed var(--line); }
 .reason { max-width: 68ch; margin-block: .5rem; }
 .payment-followup { margin-top: 1.4rem; background: #e2ebe5; padding: clamp(1.1rem, 2.5vw, 2rem); }
 .payment-followup h3 { margin: 0 0 1.2rem; font-size: clamp(1.2rem, 2vw, 1.5rem); letter-spacing: -.025em; }
@@ -79,6 +82,8 @@ summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .payment-evidence .report { margin: 0; }
 @media (min-width: 48.01rem) {
   .order-run h3 { min-height: 2.2em; }
+  #card-runs { row-gap: 0; }
+  .card-run { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-self: stretch; align-items: start; }
 }
 #penalty-context:not(:empty) { margin-bottom: 1rem; }
 #case-selector { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.25rem; }

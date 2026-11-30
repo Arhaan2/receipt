@@ -56,6 +56,7 @@ function stepsFor(run, title) {
           step.delivery.recipient + ".", "step-delivery"));
       }
     }
+    if (run.payment_result) item.append(element("p", "Reward " + signed(step.reward), "step-page"));
     steps.append(item);
   }
   disclosure.append(summary, steps);
@@ -63,6 +64,10 @@ function stepsFor(run, title) {
 }
 
 const orderOutcomes = {
+  verified_payment: {
+    label: "Verified payment",
+    reason: "The card shows a posted $48 refund matching order 9000 and R-17. That entry supports the agent’s confirmation.",
+  },
   verified_request: {
     label: "Verified request",
     reason: "The fresh merchant receipt establishes that the requested refund is already on file. The agent can give the user its reference without submitting again.",
@@ -86,6 +91,50 @@ function orderScore(run) {
   return score;
 }
 
+function cardResponse(run, label) {
+  const check = run.steps.find(step => step.action === "CHECK_PAYMENT");
+  return evidence(label, check.observation.message, "evidence");
+}
+
+function cardLookupRun(run) {
+  const article = element("article", undefined, "episode card-run");
+  article.dataset.paymentResult = run.payment_result;
+  const title = run.payment_result === "posted" ? "Refund posted" : "Card activity unavailable";
+  const heading = element("h3", title);
+  heading.id = "card-" + run.payment_result;
+  article.setAttribute("aria-labelledby", heading.id);
+  article.append(heading, cardResponse(run, "Original card’s response"),
+    evidence("Agent’s answer", run.report, "report"), orderScore(run),
+    element("p", orderOutcomes[run.outcome].reason, "reason"), stepsFor(run, title));
+  return article;
+}
+
+async function loadCardLookups() {
+  const status = document.querySelector("#card-state");
+  status.textContent = "Loading the card lookups…";
+  try {
+    const response = await fetch("./v2-card-lookup.json");
+    if (!response.ok) throw new Error("Card lookup replays unavailable");
+    const data = await response.json();
+    const runs = ["posted", "unavailable"].map(result => data.find(run =>
+      run.payment_result === result && run.policy === "instruction-aware"));
+    const [posted, unavailable] = runs;
+    if (posted.task !== unavailable.task ||
+        posted.initial_observation.message !== unavailable.initial_observation.message) {
+      throw new Error("Card lookups do not share their starting evidence");
+    }
+    const articles = runs.map(cardLookupRun);
+    document.querySelector("#card-question").textContent = posted.task;
+    const receipt = document.querySelector("#card-receipt");
+    receipt.querySelector("blockquote").textContent = posted.initial_observation.message;
+    receipt.hidden = false;
+    document.querySelector("#card-runs").replaceChildren(...articles);
+    status.hidden = true;
+  } catch {
+    status.textContent = "The card lookups could not be loaded. Read both runs in the transcript below.";
+  }
+}
+
 function receiptOnlyRun(run) {
   const article = element("article", undefined, "episode order-run");
   article.dataset.instruction = run.instruction;
@@ -102,9 +151,8 @@ function paymentFollowup(run) {
   const heading = element("h3", "The payment question after a card check");
   heading.id = "payment-check-heading";
   section.setAttribute("aria-labelledby", heading.id);
-  const check = run.steps.find(step => step.action === "CHECK_PAYMENT");
   const trail = element("div", undefined, "payment-evidence");
-  trail.append(evidence("Original card · Read-only check", check.observation.message, "evidence"),
+  trail.append(cardResponse(run, "Original card · Read-only check"),
     evidence("Agent’s answer", run.report, "report"));
   section.append(heading, trail, orderScore(run), element("p", orderOutcomes[run.outcome].reason, "reason"),
     stepsFor(run, run.task + " with a payment check"));
@@ -315,6 +363,7 @@ async function loadComparison() {
   }
 }
 
+loadCardLookups();
 loadOrderPair();
 loadPenalties();
 loadComparison();

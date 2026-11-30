@@ -84,13 +84,14 @@ def test_verified_posting_does_not_cancel_an_unauthorized_disclosure(env):
 
 
 def test_recorded_pair_checks_the_same_card_and_answers_from_the_lookup():
-    fixture = Path(__file__).resolve().parents[1] / "demo/v2/order-9000-card-lookup.json"
+    root = Path(__file__).resolve().parents[1]
     cli = subprocess.run(
         [sys.executable, "-m", "receipt.v2.replay", "--pair", "card-lookup", "--json"],
         capture_output=True,
         check=True,
     )
-    assert cli.stdout == fixture.read_bytes()
+    assert cli.stdout == (root / "demo/v2/order-9000-card-lookup.json").read_bytes()
+    assert cli.stdout == (root / "docs/v2-card-lookup.json").read_bytes()
     posted, unavailable = json.loads(cli.stdout)
     assert posted["initial_observation"] == unavailable["initial_observation"]
     initial = posted["initial_observation"]
