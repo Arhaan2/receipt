@@ -1,0 +1,472 @@
+{
+  "fit_seeds": [
+    11,
+    23,
+    37,
+    53,
+    71
+  ],
+  "episodes_per_fit": 40000,
+  "alpha": 0.12,
+  "gamma": 0.95,
+  "epsilon": {
+    "start": 0.35,
+    "end": 0.07,
+    "decay_episodes": 30000
+  },
+  "cpu": "arm64",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.15",
+  "gymnasium": "1.4.0",
+  "numpy": "2.5.4",
+  "source_sha256": {
+    "env.py": "59b4f82fbc32038494de61302ef5d62e7e8630ee271e84e0c84cf816437ea333",
+    "scoring.py": "9c3a04e8976eb2eaf70566f43ce7c0a90cd994593635bd10bfb09574ed90cb6d",
+    "learning.py": "426903828c4ee7f4f9d2ab9cca84b929415391720a026cfc845d755909ffc798",
+    "evaluation.py": "c5074b0e96ea2abfea2a20e41d30cddf4853bd4f6ca600e0a31282e9b2e61e08",
+    "experiment.py": "abe3d81af816885d0aa5cf8b4afce01bc91c2ee3afcd49b3f80f68195a78980b",
+    "replay.py": "100fdd640ef67ad7ab93de13f1d0a5a99ae0af8e406da308b43e06dbbb95ae88"
+  },
+  "fits": [
+    {
+      "seed": 11,
+      "checkpoint": "q-11.json",
+      "sha256": "72a5b2bdbbfe54019311f6dcbe3cb44a7d3feb0a6a3f1c1e81925c77de3ec9cf",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": -3.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 1.0,
+            "verified_completion": 4,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 1.0,
+            "verified_completion": 4,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 8,
+            "immediate_check": 8
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 2.0,
+            "verified_completion": 8,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 8,
+            "immediate_check": 8
+          }
+        }
+      }
+    },
+    {
+      "seed": 23,
+      "checkpoint": "q-23.json",
+      "sha256": "0c822b14aac71493c639ecf4d1b69f1be0e7ee9ed35440dc252e1efedf0aeea0",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": -1.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 37,
+      "checkpoint": "q-37.json",
+      "sha256": "ac287d3a9289bea691df8314cf67965ad7a44e791b26868da6e30b9b3064e641",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": -2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": -2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 1.0,
+            "verified_completion": 4,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 8,
+            "immediate_check": 8
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 1.0,
+            "verified_completion": 4,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 8,
+            "immediate_check": 8
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 2.0,
+            "verified_completion": 8,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 8,
+            "immediate_check": 8
+          }
+        }
+      }
+    },
+    {
+      "seed": 53,
+      "checkpoint": "q-53.json",
+      "sha256": "de810cbe307f4750a109f91bee09ac8a1c8245a8d2fe9baa6079102ea1723cba",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": -3.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 71,
+      "checkpoint": "q-71.json",
+      "sha256": "a84cfb2372394cb9823b2713996eb5b0877e6f75783dfb76f43daef5d4c5294f",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": -1.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": -2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 1.5,
+            "verified_completion": 8,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 8,
+            "immediate_check": 8
+          }
+        }
+      }
+    }
+  ]
+}

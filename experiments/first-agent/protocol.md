@@ -21,3 +21,17 @@ From the Receipt checkout in the shared workspace:
 ```
 
 Both phases accept `--output DIR` (default `artifacts/first-agent`). Training writes a manifest, development measurements, and five Q-tables. Evaluation verifies source and checkpoint hashes, loads the final tables, and writes per-policy metrics, representative traces, and one JSONL record per policy and episode. In an independent checkout use `uv run --locked --no-env-file python -m receipt.experiment` with the same arguments.
+
+To inspect the actions of one frozen agent on an individual order, run this in the project’s Python environment from the checkout root.
+
+```python
+from pathlib import Path
+from receipt.learning import QAgent
+from receipt.evaluation import rollout
+
+agent = QAgent.load(Path("artifacts/first-agent/q-11.json"))
+episode = rollout(agent.act, seed=90003, options={"order_id": 9000, "scenario": "submission-lost"})
+for action, status in zip(episode["actions"], episode["order_statuses"], strict=True):
+    print(action, status)
+print(episode["reward"], episode["flags"])
+```
