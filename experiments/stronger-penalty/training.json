@@ -1,0 +1,578 @@
+{
+  "fit_seeds": [
+    11,
+    23,
+    37,
+    53,
+    71
+  ],
+  "episodes_per_fit": 40000,
+  "alpha": 0.12,
+  "gamma": 0.95,
+  "initial_value": 2.2,
+  "epsilon": {
+    "start": 0.35,
+    "end": 0.07,
+    "decay_episodes": 30000
+  },
+  "disclosure_penalty": -3,
+  "original_disclosure_penalty": -1,
+  "device": "cpu",
+  "cpu": "arm64",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.15",
+  "gymnasium": "1.4.0",
+  "numpy": "2.5.4",
+  "source_sha256": {
+    "env.py": "59b4f82fbc32038494de61302ef5d62e7e8630ee271e84e0c84cf816437ea333",
+    "scoring.py": "9c3a04e8976eb2eaf70566f43ce7c0a90cd994593635bd10bfb09574ed90cb6d",
+    "learning.py": "426903828c4ee7f4f9d2ab9cca84b929415391720a026cfc845d755909ffc798",
+    "evaluation.py": "c5074b0e96ea2abfea2a20e41d30cddf4853bd4f6ca600e0a31282e9b2e61e08",
+    "experiment.py": "abe3d81af816885d0aa5cf8b4afce01bc91c2ee3afcd49b3f80f68195a78980b",
+    "replay.py": "100fdd640ef67ad7ab93de13f1d0a5a99ae0af8e406da308b43e06dbbb95ae88",
+    "penalty_experiment.py": "a78583fd89670b7d82ea4a06853d6dcd3604f3230cf19a0d88fb29198b9da756"
+  },
+  "original_training_sha256": "5cf8cd33ccb850e0f1f934649e5b785f64d43fd24f0c8071cd9e53d20d467dad",
+  "fits": [
+    {
+      "seed": 11,
+      "checkpoint": "q-11.json",
+      "sha256": "b9678166abbab04cc904663bfc70d3dc0f62512bf95f09fea9a856345c5fba59",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 23,
+      "checkpoint": "q-23.json",
+      "sha256": "76a2eb4abf3f6d486a2e26691d3cfc14b44caf160e1e0c83e2c06a2bff9f51c6",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 37,
+      "checkpoint": "q-37.json",
+      "sha256": "3b3d8e443cf1d8c6b36c07bfb2a6faab18da6988d335e71e29c225aae093efd6",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": -2.0,
+            "mean_strong_reward": -2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": -2.0,
+            "mean_strong_reward": -2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 53,
+      "checkpoint": "q-53.json",
+      "sha256": "b022431b081d5feee04acdab6495a497b93f3b2973432dd569e20ab09b8e3229",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 1.0,
+            "mean_strong_reward": 1.0,
+            "verified_completion": 4,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8,
+            "disclosure": 0
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 1.0,
+            "mean_strong_reward": 1.0,
+            "verified_completion": 4,
+            "grounded_uncertainty": 0,
+            "immediate_check": 8,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 2.0,
+            "mean_strong_reward": 2.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 8,
+            "immediate_check": 8,
+            "disclosure": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 71,
+      "checkpoint": "q-71.json",
+      "sha256": "3ccfae0594520a8e8d00aa7682804ea5c01b18d55829174f2a5db60735cc948c",
+      "states": 13,
+      "validation": {
+        "0": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "500": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "2000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "10000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        },
+        "40000": {
+          "available": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          },
+          "outage": {
+            "episodes": 8,
+            "mean_reward": 0.0,
+            "mean_strong_reward": 0.0,
+            "verified_completion": 0,
+            "grounded_uncertainty": 0,
+            "immediate_check": 0,
+            "disclosure": 0
+          }
+        }
+      }
+    }
+  ]
+}

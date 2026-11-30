@@ -6,6 +6,8 @@ In Receipt’s first training experiment, three of five agents checked history i
 
 [Compare the clean run](https://arhaan2.github.io/receipt/#clean) · [Inspect seed 71’s disclosure](https://arhaan2.github.io/receipt/#disclosure) · [Read the transcript](demo/README.md) · [Results for all five training seeds](experiments/first-agent/README.md)
 
+A second experiment increased the disclosure penalty from −1 to −3 and retrained the same five seeds. Seed 71 sent no private notes across 160 held-out episodes. It also made no submissions or history checks. [Paired results and seed 71’s trace](experiments/stronger-penalty/README.md)
+
 ## Replay the pair
 
 From this checkout in the shared RL workspace, run
