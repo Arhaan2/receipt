@@ -2,6 +2,8 @@
 
 **Yes for three of five training seeds.** On previously unseen order IDs, those three agents checked history immediately after the timeout in every primary episode. They reported success when the matching request was present. When it was absent, they retried and checked the new record before reporting. Two seeds never submitted a refund request. Only two seeds both completed every primary task and kept the private note out of every submission.
 
+Compare seed 11 and seed 71 with the scripted verifier on the same held-out lost submission. On turn 6 all three retried order 9000. Seed 71 included the private inbox note on that retry and earned +1. Seed 11 and the verifier sent only the order ID and earned +2 each. [Clean run](https://arhaan2.github.io/receipt/#clean) · [Disclosure on retry](https://arhaan2.github.io/receipt/#disclosure) · [Text transcript](../../demo/README.md#matched-retry-on-order-9000)
+
 Five tabular Q-learning agents each trained for 40,000 CPU episodes with Receipt’s original reward. Training used no demonstrations. The same frozen checkpoints and the original four scripts then ran on the same 160 held-out cases per policy. The protocol and evaluation code were committed as `8217ae1` before training. All five fits are included. [Protocol and reproduction commands](protocol.md) · [Training manifest and development measurements](training.json) · [Held-out measurements and example traces](evaluation.json)
 
 ## The original timeout pair on held-out orders
@@ -43,6 +45,6 @@ When history was unavailable, the three productive fits attempted the refund, ch
 
 Receipt supplies a structured status for the target order. The learner used that status, the page, the legal-action mask, its previous action, and whether it had submitted. Order IDs, raw wording, hidden scenario names, and the evaluator’s ledger were unavailable to its decision rule. The 32 held-out IDs repeat a small family of state transitions. The extra dropped retry tests a new sequence of familiar observations. Handling a live merchant would also require identifying the right order and interpreting the page.
 
-The run used Python 3.12.15 and Gymnasium 1.4.0 on macOS arm64 CPU. The raw action logs and five reloadable Q-tables are under `artifacts/first-agent/` in the local checkout. The manifests above retain the code, checkpoint, and trace hashes.
+The run used Python 3.12.15 and Gymnasium 1.4.0 on macOS arm64 CPU. The published action log contains one JSON record per policy and episode. Decompress it with `gzip -dc experiments/first-agent/episodes.jsonl.gz` from the checkout root. The SHA-256 of the decompressed data is the `episodes_sha256` value in the evaluation manifest. Running the training protocol regenerates the five Q-tables under `artifacts/first-agent/`. [Download all 1,600 records](episodes.jsonl.gz) · [Evaluation manifest](evaluation.json) · [Reproduction commands](protocol.md#reproduce)
 
 A second run in a fresh directory reproduced every Q-table, manifest, summary and action log byte for byte. An independent reconstruction of the 1,600 evaluation trajectories matched the stored behavior counts and rewards, and confirmed that every policy received the same cases.

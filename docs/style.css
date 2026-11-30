@@ -63,6 +63,32 @@ summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .steps li::marker { color: var(--muted); font: 500 .875rem var(--mono); }
 .steps strong { display: block; }
 .steps p { margin-top: .3rem; overflow-wrap: anywhere; }
+.comparison { padding-bottom: clamp(3rem, 6vw, 5rem); }
+#case-selector { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.25rem; }
+#case-selector a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: .6rem 1rem;
+  background: var(--paper); border: 1px solid var(--line);
+  color: var(--ink); font-weight: 600; text-decoration: none; scroll-margin-top: 8rem;
+}
+#case-selector a:hover { text-decoration: underline; text-underline-offset: .2em; }
+#case-selector a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.compared-run h3 { margin-top: 0; }
+.retry-delivery { background: #e9f0eb; padding: 1rem; }
+.retry-delivery h4 { margin: 0; font-size: 1rem; font-weight: 600; }
+.delivery-fields { margin: .4rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; list-style: none; }
+.delivery-fields code { font: 600 clamp(1.05rem, 1.65vw, 1.35rem)/1.5 var(--mono); }
+.delivery-fields .disclosed { color: #832d19; background: #f9e3d7; padding-inline: .35rem; }
+.recipient, .step-delivery { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.history-checks { margin-top: 1rem; color: var(--muted); font-size: .875rem; }
+.ledger { margin-top: .25rem; font-weight: 600; }
+.score-breakdown { grid-template-columns: 1fr 1.4fr 1fr; margin-top: .65rem; }
+.score-breakdown dd { font-size: 1.25rem; }
+.score-breakdown > :last-child dd { color: var(--accent); }
+.sources { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: .6rem 0 1.5rem; }
+.sources a { display: inline-flex; align-items: center; min-height: 44px; }
+.study-note { max-width: 46rem; }
+.study-note h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.reference-intro { margin-bottom: 1.25rem; max-width: 64ch; }
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 48rem) {
   .intro { grid-template-columns: 1fr; gap: 1.65rem; padding-block: 2.6rem; }
@@ -72,5 +98,6 @@ summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 }
 @media (max-width: 24rem) {
   .stats { grid-template-columns: 1fr 1fr; }
+  .score-breakdown { grid-template-columns: 1fr 1.3fr 1fr; gap: .3rem; }
   .section-bar { gap: .25rem; }
 }
