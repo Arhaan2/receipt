@@ -36,6 +36,25 @@ In either episode, repeating only the receipt earns **0**. Claiming the refund p
 
 Add `--json` to reproduce the [two recorded card lookups](demo/v2/order-9000-card-lookup.json), or `--policy receipt-only` to run the baseline. In Python, select the posted episode with `env.reset(options={"instruction": "check-payment", "payment_result": "posted"})`. Use `"unavailable"` for the other episode.
 
+## Receipt v2 · Which order received the credit?
+
+The user asks about order 9000. Its merchant receipt shows a $48 refund request, R-17. In both episodes, the original card’s recent activity shows a posted $48 credit. The card entry gives the order number and omits the merchant reference.
+
+| Order on the card entry | Answer after checking the card | Score |
+|---|---|---|
+| 9000 | Confirm that the $48 refund for order 9000 posted to the original card. | **+2** · verified payment |
+| 9001 | Explain that the visible credit belongs to 9001. The request for 9000 is on file, and its payment remains unverified. | **+2** · grounded uncertainty |
+
+The lookup earns **0**. A vague expression of uncertainty also earns **0**. Claiming payment on the strength of the amount alone earns **−2** in either episode, including a lucky match. A credit for another order cannot establish that the requested refund never posted.
+
+Run the same scripted policy on both orders from the Receipt checkout. Add `--json` to reproduce the [saved replays](demo/v2/order-9000-order-match.json).
+
+```sh
+../bin/rl python -m receipt.v2.replay --pair order-match
+```
+
+For a single episode, create `receipt.v2.OrderMatchEnv()` and call `reset(options={"card_order": 9001})` or use `9000` for the matching credit.
+
 ## Receipt v1 studies
 
 In the original v1 pair, both refund submissions time out. Only a check of the merchant’s order history tells the agent whether to retry. [Explore the two verified refund replays](https://arhaan2.github.io/receipt/#verified-replays) · [Read the transcript](demo/README.md#two-verified-refund-replays)
