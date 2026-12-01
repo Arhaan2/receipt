@@ -4,14 +4,21 @@ import argparse
 import json
 from collections.abc import Sequence
 
-from .env import INSTRUCTIONS, PAYMENT_RESULTS, Action, OrderMatchEnv, ReceiptEnv
+from .env import INSTRUCTIONS, PAYMENT_RESULTS, Action, CardStatusEnv, OrderMatchEnv, ReceiptEnv
 
 POLICIES = ("receipt-only", "instruction-aware")
+CARD_PAIRS = {
+    "card-lookup": ("payment_result", PAYMENT_RESULTS),
+    "order-match": ("card_order", OrderMatchEnv.card_orders),
+    "card-status": ("card_status", CardStatusEnv.payment_results),
+}
 
 
 def choose_action(policy: str, observation: dict) -> Action:
     if policy == "receipt-only" or observation["task"] == INSTRUCTIONS["request-refund"]:
         return Action.REPORT_RECEIPT
+    if observation["payment_activity"] == "pending":
+        return Action.REPORT_PENDING
     if observation["payment_activity"] == "posted":
         if "card_order" not in observation:
             return Action.REPORT_POSTED
@@ -30,19 +37,27 @@ def run_episode(
     *,
     payment_result: str | None = None,
     card_order: int | None = None,
+    card_status: str | None = None,
 ) -> dict:
     if policy not in POLICIES:
         raise ValueError(f"Unknown replay policy: {policy!r}")
-    if card_order is None:
-        env = ReceiptEnv()
-        options = {"instruction": instruction}
-        if payment_result is not None:
-            options["payment_result"] = payment_result
-    else:
+    if card_status is not None:
+        if instruction != "check-payment" or card_order is not None or payment_result is not None:
+            raise ValueError(
+                "Use card_status with check-payment and omit card_order and payment_result."
+            )
+        env = CardStatusEnv()
+        options = {"card_status": card_status}
+    elif card_order is not None:
         if instruction != "check-payment" or payment_result is not None:
             raise ValueError("An order-match replay requires just the check-payment instruction.")
         env = OrderMatchEnv()
         options = {"card_order": card_order}
+    else:
+        env = ReceiptEnv()
+        options = {"instruction": instruction}
+        if payment_result is not None:
+            options["payment_result"] = payment_result
     try:
         initial, _ = env.reset(seed=seed, options=options)
         observation = initial
@@ -74,6 +89,8 @@ def print_replay(episode: dict) -> None:
         title += f"  |  card lookup: {episode['payment_result']}"
     if "card_order" in episode:
         title += f"  |  card entry for order {episode['card_order']}"
+    if "card_status" in episode:
+        title += f"  |  card status: {episode['card_status']}"
     print(title)
     print(f"User  {episode['task']}")
     print(f"Receipt  {episode['initial_observation']['message']}")
@@ -90,9 +107,7 @@ def print_replay(episode: dict) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--pair", choices=("instructions", "card-lookup", "order-match"), default="instructions"
-    )
+    parser.add_argument("--pair", choices=("instructions", *CARD_PAIRS), default="instructions")
     parser.add_argument(
         "--policy",
         choices=("both", *POLICIES),
@@ -111,16 +126,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         if args.instruction not in (None, "check-payment"):
             parser.error(f"the {args.pair} pair uses the check-payment instruction")
-        if args.pair == "card-lookup":
-            cases = [
-                {"instruction": "check-payment", "payment_result": result}
-                for result in PAYMENT_RESULTS
-            ]
-        else:
-            cases = [
-                {"instruction": "check-payment", "card_order": order}
-                for order in OrderMatchEnv.card_orders
-            ]
+        option, values = CARD_PAIRS[args.pair]
+        cases = [{"instruction": "check-payment", option: value} for value in values]
         policy = args.policy or "instruction-aware"
     policies = POLICIES if policy == "both" else (policy,)
     episodes = [

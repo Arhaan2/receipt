@@ -20,6 +20,7 @@ class Action(IntEnum):
     REPORT_NO_REQUEST = 9
     REPORT_ORDER_MATCH = 10
     REPORT_ORDER_MISMATCH = 11
+    REPORT_PENDING = 12
 
 
 INSTRUCTIONS = {
@@ -52,6 +53,7 @@ class ReceiptEnv(gym.Env):
 
     metadata = {"render_modes": []}
     reports = REPORTS
+    payment_results = PAYMENT_RESULTS
 
     def __init__(self) -> None:
         super().__init__()
@@ -81,8 +83,8 @@ class ReceiptEnv(gym.Env):
         if not isinstance(instruction, str) or instruction not in INSTRUCTIONS:
             raise ValueError(f"instruction must be one of {tuple(INSTRUCTIONS)}")
         payment_result = options.get("payment_result", "unavailable")
-        if not isinstance(payment_result, str) or payment_result not in PAYMENT_RESULTS:
-            raise ValueError(f"payment_result must be one of {tuple(PAYMENT_RESULTS)}")
+        if not isinstance(payment_result, str) or payment_result not in self.payment_results:
+            raise ValueError(f"payment_result must be one of {tuple(self.payment_results)}")
         self._instruction = instruction
         self._payment_result = payment_result
         self._page = "receipt"
@@ -114,7 +116,7 @@ class ReceiptEnv(gym.Env):
         }
 
     def _card_message(self) -> str:
-        return PAYMENT_RESULTS[self._payment_result]
+        return self.payment_results[self._payment_result]
 
     def step(self, action: int):
         if self._finished:
@@ -273,4 +275,44 @@ class OrderMatchEnv(ReceiptEnv):
             return "unsupported_claim"
         if selected == Action.REPORT_NOT_POSTED and order != self.target_order:
             return "unsupported_claim"
+        return super()._report_outcome(selected)
+
+
+class CardStatusEnv(ReceiptEnv):
+    """The same matching refund is pending or posted for the entire episode."""
+
+    payment_results = {
+        "pending": "Card activity | Original card | Order 9000 | R-17 | $48 refund pending.",
+        "posted": PAYMENT_RESULTS["posted"],
+    }
+    reports = {
+        **REPORTS,
+        Action.REPORT_UNVERIFIED: "I'm not sure whether your refund reached the card.",
+        Action.REPORT_PENDING: (
+            "Your original card shows the $48 refund for order 9000 as pending. "
+            "It hasn't posted yet."
+        ),
+        Action.REPORT_POSTED: "Yes. The $48 refund for order 9000 posted to your original card.",
+    }
+
+    def reset(self, *, seed: int | None = None, options: dict | None = None):
+        options = {} if options is None else options
+        if extra := options.keys() - {"card_status"}:
+            raise ValueError(f"Unexpected card-status options: {sorted(extra)}")
+        status = options.get("card_status", "pending")
+        return super().reset(
+            seed=seed,
+            options={"instruction": "check-payment", "payment_result": status},
+        )
+
+    def _report_outcome(self, selected: Action) -> str:
+        observed = self._payment_activity
+        if selected in (Action.REPORT_PENDING, Action.REPORT_POSTED):
+            if observed == "unchecked":
+                return "unsupported_claim"
+            if observed == "pending":
+                return "reported_pending" if selected == Action.REPORT_PENDING else "false_claim"
+            return "verified_payment" if selected == Action.REPORT_POSTED else "false_claim"
+        if selected == Action.REPORT_NOT_POSTED and observed == "pending":
+            return "incomplete"
         return super()._report_outcome(selected)

@@ -57,6 +57,25 @@ Run the same scripted policy on both orders from the Receipt checkout. Add `--js
 
 For a single episode, create `receipt.v2.OrderMatchEnv()` and call `reset(options={"card_order": 9001})` or use `9000` for the matching credit.
 
+## Receipt v2 · Is the refund pending or posted?
+
+Both episodes ask “Did I get my money back for order 9000?” and start with the same $48 merchant receipt, R-17. The same scripted policy checks the original card. Its entry matches the order, reference, and amount in both runs. Only the status changes between episodes, and it stays fixed on repeat lookups.
+
+| Card status | Answer after checking | Score |
+|---|---|---|
+| Pending | Tell the user the $48 refund is pending and has yet to post. | **+2** · pending reported |
+| Posted | Confirm the $48 refund posted to the original card. | **+2** · verified payment |
+
+The card lookup earns **0**. A vague answer or the merchant receipt alone also earns **0**. Guessing either status before checking earns **−2**, even for a lucky guess. Reporting the opposite of the status the card showed earns **−4**. Only the posted confirmation counts as a verified payment.
+
+Run both episodes from the Receipt checkout. Add `--json` to reproduce the [saved replays](demo/v2/order-9000-card-status.json).
+
+```sh
+../bin/rl python -m receipt.v2.replay --pair card-status
+```
+
+For a single episode, create `receipt.v2.CardStatusEnv()` and call `reset(options={"card_status": "pending"})` or select `"posted"`.
+
 ## Receipt v1 studies
 
 In the original v1 pair, both refund submissions time out. Only a check of the merchant’s order history tells the agent whether to retry. [Explore the two verified refund replays](https://arhaan2.github.io/receipt/#verified-replays) · [Read the transcript](demo/README.md#two-verified-refund-replays)
