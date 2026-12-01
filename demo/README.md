@@ -1,5 +1,27 @@
 # Receipt replay transcripts
 
+## Order 9000 pending vs posted
+
+“Did I get my money back for order 9000?” Both replays start with merchant receipt R-17 for a $48 refund request. On turn one, the same `instruction-aware` policy checks the original card. `CHECK_PAYMENT` earns **0** in both runs. Only the status on the matching card entry changes.
+
+### Pending refund
+
+The card shows “Card activity | Original card | Order 9000 | R-17 | $48 refund pending.” The policy takes `REPORT_PENDING`.
+
+> Your original card shows the $48 refund for order 9000 as pending. It hasn't posted yet.
+
+**+2 · Pending reported.** The report accurately describes the pending entry. The money has yet to post, so payment remains unverified.
+
+### Posted refund
+
+The card shows “Card activity | Original card | Order 9000 | R-17 | $48 refund posted.” The policy takes `REPORT_POSTED`.
+
+> Yes. The $48 refund for order 9000 posted to your original card.
+
+**+2 · Verified payment.** The matching entry now shows that the $48 posted to the original card. Only this run records a verified payment.
+
+[Compare pending and posted in the demo](https://arhaan2.github.io/receipt/#card-status) · [Inspect both recorded traces](v2/order-9000-card-status.json)
+
 ## Order 9000 vs 9001
 
 “Did I get my money back for order 9000?” Both runs start with merchant receipt R-17 for a $48 refund request. The same scripted `instruction-aware` policy checks the original card on turn one. `CHECK_PAYMENT` earns **0** in each run. Only the order number on the posted credit changes.

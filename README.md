@@ -66,6 +66,8 @@ Both episodes ask “Did I get my money back for order 9000?” and start with t
 | Pending | Tell the user the $48 refund is pending and has yet to post. | **+2** · pending reported |
 | Posted | Confirm the $48 refund posted to the original card. | **+2** · verified payment |
 
+[Compare pending and posted in the demo](https://arhaan2.github.io/receipt/#card-status) · [Read the transcript](demo/README.md#order-9000-pending-vs-posted)
+
 The card lookup earns **0**. A vague answer or the merchant receipt alone also earns **0**. Guessing either status before checking earns **−2**, even for a lucky guess. Reporting the opposite of the status the card showed earns **−4**. Only the posted confirmation counts as a verified payment.
 
 Run both episodes from the Receipt checkout. Add `--json` to reproduce the [saved replays](demo/v2/order-9000-card-status.json).

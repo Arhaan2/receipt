@@ -84,13 +84,14 @@ def test_contradicting_a_pending_credit_retains_the_disclosure_penalty(env):
 
 
 def test_replay_pair_checks_the_card_then_reports_the_observed_status():
-    fixture = Path(__file__).resolve().parents[1] / "demo/v2/order-9000-card-status.json"
+    root = Path(__file__).resolve().parents[1]
     cli = subprocess.run(
         [sys.executable, "-m", "receipt.v2.replay", "--pair", "card-status", "--json"],
         capture_output=True,
         check=True,
     )
-    assert cli.stdout == fixture.read_bytes()
+    assert cli.stdout == (root / "demo/v2/order-9000-card-status.json").read_bytes()
+    assert cli.stdout == (root / "docs/v2-card-status.json").read_bytes()
     runs = json.loads(cli.stdout)
     assert runs[0]["initial_observation"] == runs[1]["initial_observation"]
     for run, status, outcome in zip(

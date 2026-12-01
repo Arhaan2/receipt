@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf2ef">
-  <title>Receipt · Which order received the refund?</title>
-  <meta name="description" content="Compare two posted $48 credits. See how an agent uses the card entry’s order number to answer a refund question, and explore the earlier Receipt replays.">
+  <title>Receipt · Has the refund posted yet?</title>
+  <meta name="description" content="Compare pending and posted card entries for the same $48 refund. See why both reports earn full credit and which entry verifies payment.">
   <link rel="stylesheet" href="./style.css">
   <script src="./replay.js" defer></script>
 </head>
@@ -22,6 +22,7 @@
   </header>
   <main id="main" class="wrap">
     <nav class="replay-nav" aria-label="Replay sections">
+      <a href="#card-status">v2 · Pending vs. posted</a>
       <a href="#order-match">v2 · Order match</a>
       <a href="#card-lookup">v2 · Card lookups</a>
       <a href="#v2">v2 · User instructions</a>
@@ -29,10 +30,31 @@
       <a href="#verifier">v1 · Agent vs. verifier</a>
       <a href="#verified-replays">v1 · Original replay pair</a>
     </nav>
+    <section id="card-status" aria-labelledby="status-title" class="comparison">
+      <header class="intro">
+        <div>
+          <h1 id="status-title">Has the refund posted yet?</h1>
+          <p class="lede">The user asks, “<span id="status-question">Did I get my money back for order 9000?</span>” The same instruction-aware policy checks the original card in both runs. The lookup earns 0. The final report earns points for accurately describing the card’s status.</p>
+        </div>
+        <aside class="slip" id="status-receipt" aria-labelledby="status-receipt-heading" hidden>
+          <h2 id="status-receipt-heading">Merchant receipt in both replays</h2>
+          <blockquote></blockquote>
+        </aside>
+      </header>
+      <div class="section-bar">
+        <h2>One $48 refund, two card statuses</h2>
+      </div>
+      <p id="status-state" role="status"></p>
+      <div id="status-runs" class="episodes"></div>
+      <p class="sources">
+        <a href="https://github.com/Arhaan2/receipt/blob/main/demo/README.md#order-9000-pending-vs-posted">Read the pending and posted transcripts</a>
+        <a href="./v2-card-status.json">View the card-status replay JSON</a>
+      </p>
+    </section>
     <section id="order-match" aria-labelledby="match-title" class="comparison">
       <header class="intro">
         <div>
-          <h1 id="match-title">Which order received the refund?</h1>
+          <h2 id="match-title">Which order received the refund?</h2>
           <p class="lede">The user asks, “<span id="match-question">Did I get my money back for order 9000?</span>” The same instruction-aware policy checks the original card in both runs. Each lookup earns 0.</p>
         </div>
         <aside class="slip" id="match-receipt" aria-labelledby="match-receipt-heading" hidden>

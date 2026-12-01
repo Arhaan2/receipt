@@ -56,7 +56,7 @@ function stepsFor(run, title) {
           step.delivery.recipient + ".", "step-delivery"));
       }
     }
-    if (run.payment_result || run.card_order) {
+    if (run.payment_result || run.card_order || run.card_status) {
       item.append(element("p", "Reward " + signed(step.reward), "step-page"));
     }
     steps.append(item);
@@ -66,6 +66,10 @@ function stepsFor(run, title) {
 }
 
 const orderOutcomes = {
+  reported_pending: {
+    label: "Reported pending",
+    reason: "The card lists the refund as pending. The agent accurately reports that the $48 has yet to post.",
+  },
   verified_payment: {
     label: "Verified payment",
     reason: "The card shows a posted $48 refund matching order 9000 and R-17. That entry supports the agent’s confirmation.",
@@ -105,7 +109,20 @@ function cardRun(run, title, headingId, reason) {
   article.setAttribute("aria-labelledby", heading.id);
   article.append(heading, cardResponse(run, "Original card’s response"),
     evidence("Agent’s answer", run.report, "report"), orderScore(run),
-    element("p", reason, "reason"), stepsFor(run, title));
+    element("p", reason, "reason"));
+  if (run.card_status) {
+    const verification = element("p", "Payment verified? ", "verification");
+    verification.append(element("strong", run.verified_payment ? "Yes" : "No"));
+    article.append(verification);
+  }
+  article.append(stepsFor(run, title));
+  return article;
+}
+
+function cardStatusRun(run) {
+  const title = "Refund " + run.card_status;
+  const article = cardRun(run, title, "status-" + run.card_status, orderOutcomes[run.outcome].reason);
+  article.dataset.cardStatus = run.card_status;
   return article;
 }
 
@@ -380,6 +397,10 @@ async function loadComparison() {
   }
 }
 
+loadCardPair({
+  id: "status", file: "./v2-card-status.json", key: "card_status",
+  values: ["pending", "posted"], render: cardStatusRun,
+});
 loadCardPair({
   id: "match", file: "./v2-order-match.json", key: "card_order",
   values: [9000, 9001], render: orderMatchRun,
