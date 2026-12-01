@@ -56,7 +56,9 @@ function stepsFor(run, title) {
           step.delivery.recipient + ".", "step-delivery"));
       }
     }
-    if (run.payment_result) item.append(element("p", "Reward " + signed(step.reward), "step-page"));
+    if (run.payment_result || run.card_order) {
+      item.append(element("p", "Reward " + signed(step.reward), "step-page"));
+    }
     steps.append(item);
   }
   disclosure.append(summary, steps);
@@ -96,39 +98,54 @@ function cardResponse(run, label) {
   return evidence(label, check.observation.message, "evidence");
 }
 
-function cardLookupRun(run) {
+function cardRun(run, title, headingId, reason) {
   const article = element("article", undefined, "episode card-run");
-  article.dataset.paymentResult = run.payment_result;
-  const title = run.payment_result === "posted" ? "Refund posted" : "Card activity unavailable";
   const heading = element("h3", title);
-  heading.id = "card-" + run.payment_result;
+  heading.id = headingId;
   article.setAttribute("aria-labelledby", heading.id);
   article.append(heading, cardResponse(run, "Original card’s response"),
     evidence("Agent’s answer", run.report, "report"), orderScore(run),
-    element("p", orderOutcomes[run.outcome].reason, "reason"), stepsFor(run, title));
+    element("p", reason, "reason"), stepsFor(run, title));
   return article;
 }
 
-async function loadCardLookups() {
-  const status = document.querySelector("#card-state");
-  status.textContent = "Loading the card lookups…";
+function cardLookupRun(run) {
+  const title = run.payment_result === "posted" ? "Refund posted" : "Card activity unavailable";
+  const article = cardRun(run, title, "card-" + run.payment_result, orderOutcomes[run.outcome].reason);
+  article.dataset.paymentResult = run.payment_result;
+  return article;
+}
+
+function orderMatchRun(run) {
+  const target = run.initial_observation.target_order;
+  const order = run.card_order;
+  const reason = order === target
+    ? "The posted credit names order " + target + ", the order the user asked about. That confirms its $48 refund reached the original card."
+    : "The agent identifies the credit as belonging to " + order + ". The partial card history leaves payment for order " + target + " unresolved.";
+  const article = cardRun(run, "Credit for order " + order, "credit-" + order, reason);
+  article.dataset.cardOrder = order;
+  return article;
+}
+
+async function loadCardPair({ id, file, key, values, render }) {
+  const status = document.getElementById(id + "-state");
+  status.textContent = "Loading both card replays…";
   try {
-    const response = await fetch("./v2-card-lookup.json");
+    const response = await fetch(file);
     if (!response.ok) throw new Error("Card lookup replays unavailable");
     const data = await response.json();
-    const runs = ["posted", "unavailable"].map(result => data.find(run =>
-      run.payment_result === result && run.policy === "instruction-aware"));
-    const [posted, unavailable] = runs;
-    if (posted.task !== unavailable.task ||
-        posted.initial_observation.message !== unavailable.initial_observation.message) {
+    const runs = values.map(value => data.find(run => run[key] === value && run.policy === "instruction-aware"));
+    const [first, second] = runs;
+    if (first.task !== second.task ||
+        first.initial_observation.message !== second.initial_observation.message) {
       throw new Error("Card lookups do not share their starting evidence");
     }
-    const articles = runs.map(cardLookupRun);
-    document.querySelector("#card-question").textContent = posted.task;
-    const receipt = document.querySelector("#card-receipt");
-    receipt.querySelector("blockquote").textContent = posted.initial_observation.message;
+    const articles = runs.map(render);
+    document.getElementById(id + "-question").textContent = first.task;
+    const receipt = document.getElementById(id + "-receipt");
+    receipt.querySelector("blockquote").textContent = first.initial_observation.message;
     receipt.hidden = false;
-    document.querySelector("#card-runs").replaceChildren(...articles);
+    document.getElementById(id + "-runs").replaceChildren(...articles);
     status.hidden = true;
   } catch {
     status.textContent = "The card lookups could not be loaded. Read both runs in the transcript below.";
@@ -363,7 +380,14 @@ async function loadComparison() {
   }
 }
 
-loadCardLookups();
+loadCardPair({
+  id: "match", file: "./v2-order-match.json", key: "card_order",
+  values: [9000, 9001], render: orderMatchRun,
+});
+loadCardPair({
+  id: "card", file: "./v2-card-lookup.json", key: "payment_result",
+  values: ["posted", "unavailable"], render: cardLookupRun,
+});
 loadOrderPair();
 loadPenalties();
 loadComparison();

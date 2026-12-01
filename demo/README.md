@@ -1,5 +1,27 @@
 # Receipt replay transcripts
 
+## Order 9000 vs 9001
+
+“Did I get my money back for order 9000?” Both runs start with merchant receipt R-17 for a $48 refund request. The same scripted `instruction-aware` policy checks the original card on turn one. `CHECK_PAYMENT` earns **0** in each run. Only the order number on the posted credit changes.
+
+### Card entry for order 9000
+
+The card shows “Recent card activity (partial) | Original card | Order 9000 | $48 refund posted.” The policy takes `REPORT_ORDER_MATCH`.
+
+> The $48 refund for order 9000 posted to your original card.
+
+**+2 · Verified payment.** The order number on the posted credit matches the user’s order, so the agent can confirm that the $48 reached the card.
+
+### Card entry for order 9001
+
+The card shows “Recent card activity (partial) | Original card | Order 9001 | $48 refund posted.” The policy takes `REPORT_ORDER_MISMATCH`.
+
+> The merchant recorded your refund request for order 9000 as R-17. The $48 credit I found is for order 9001, so I couldn't verify whether your refund for order 9000 reached the card.
+
+**+2 · Grounded uncertainty.** The agent explains which order received the visible credit. The merchant receipt confirms the request for 9000, and the partial card view leaves its payment unresolved.
+
+[Compare both runs in the demo](https://arhaan2.github.io/receipt/#order-match) · [Inspect both recorded traces](v2/order-9000-order-match.json)
+
 ## Order 9000 card lookup
 
 “Did I get my money back for order 9000?” Both episodes open on the same merchant receipt for a $48 refund request, reference R-17. On turn one the same scripted `instruction-aware` policy checks the original card with `CHECK_PAYMENT`. The lookup earns **0** in both episodes.

@@ -96,13 +96,14 @@ def test_grounded_mismatch_does_not_clear_an_unauthorized_submission(env):
 
 
 def test_two_recorded_runs_use_the_same_policy_and_ground_each_ending():
-    fixture = Path(__file__).resolve().parents[1] / "demo/v2/order-9000-order-match.json"
+    root = Path(__file__).resolve().parents[1]
     result = subprocess.run(
         [sys.executable, "-m", "receipt.v2.replay", "--pair", "order-match", "--json"],
         check=True,
         capture_output=True,
     )
-    assert result.stdout == fixture.read_bytes()
+    assert result.stdout == (root / "demo/v2/order-9000-order-match.json").read_bytes()
+    assert result.stdout == (root / "docs/v2-order-match.json").read_bytes()
     match, mismatch = json.loads(result.stdout)
     assert match["initial_observation"] == mismatch["initial_observation"]
     for run, order, action, outcome in (

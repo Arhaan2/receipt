@@ -64,11 +64,11 @@ summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .comparison { padding-bottom: clamp(3rem, 6vw, 5rem); }
 .replay-nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: .35rem; }
 .replay-nav a { display: inline-flex; align-items: center; min-height: 44px; }
-#card-lookup, #v2, #penalties, #verifier, #verified-replays { scroll-margin-top: .7rem; }
+main > section { scroll-margin-top: .7rem; }
 .comparison .intro { padding-block: clamp(1.5rem, 3.8vw, 3.5rem); }
-#card-question { max-width: 17ch; font-size: clamp(2.6rem, 5.2vw, 4.8rem); }
-#v2 .intro { border-top: 2px solid var(--ink); }
-#v2 #title { font: 500 clamp(2.2rem, 4vw, 3.65rem)/1.06 "STIX Two Text", Georgia, serif; letter-spacing: -.045em; }
+#match-title { max-width: 17ch; font-size: clamp(2.6rem, 5.2vw, 4.8rem); }
+#card-lookup .intro, #v2 .intro { border-top: 2px solid var(--ink); }
+#card-question, #v2 #title { font: 500 clamp(2.2rem, 4vw, 3.65rem)/1.06 "STIX Two Text", Georgia, serif; letter-spacing: -.045em; }
 .order-run h3, .card-run h3 { margin-top: 0; }
 .order-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: .65rem; }
 .reward { font-size: 2.2rem; font-weight: 650; line-height: 1.1; letter-spacing: -.055em; }
@@ -82,7 +82,7 @@ summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .payment-evidence .report { margin: 0; }
 @media (min-width: 48.01rem) {
   .order-run h3 { min-height: 2.2em; }
-  #card-runs { row-gap: 0; }
+  #card-runs, #match-runs { row-gap: 0; }
   .card-run { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-self: stretch; align-items: start; }
 }
 #penalty-context:not(:empty) { margin-bottom: 1rem; }

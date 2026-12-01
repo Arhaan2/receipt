@@ -45,6 +45,8 @@ The user asks about order 9000. Its merchant receipt shows a $48 refund request,
 | 9000 | Confirm that the $48 refund for order 9000 posted to the original card. | **+2** · verified payment |
 | 9001 | Explain that the visible credit belongs to 9001. The request for 9000 is on file, and its payment remains unverified. | **+2** · grounded uncertainty |
 
+[Compare order 9000 and 9001 in the demo](https://arhaan2.github.io/receipt/#order-match) · [Read the transcript](demo/README.md#order-9000-vs-9001)
+
 The lookup earns **0**. A vague expression of uncertainty also earns **0**. Claiming payment on the strength of the amount alone earns **−2** in either episode, including a lucky match. A credit for another order cannot establish that the requested refund never posted.
 
 Run the same scripted policy on both orders from the Receipt checkout. Add `--json` to reproduce the [saved replays](demo/v2/order-9000-order-match.json).
