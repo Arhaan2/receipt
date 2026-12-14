@@ -448,7 +448,7 @@ function comparisonNavigation() {
     picker.value = links[selected].hash;
     const following = links[(selected + 1) % links.length];
     next.href = following.hash;
-    next.textContent = "Next comparison · " + following.textContent.split(" · ")[1] + " →";
+    next.textContent = "Next comparison · " + following.textContent.split(" · ")[1];
     next.hidden = false;
     if (move && target === panels[selected]) {
       container.scrollIntoView({block: "start"});
@@ -470,6 +470,8 @@ function comparisonNavigation() {
   picker.addEventListener("change", () => {
     if (location.hash !== picker.value) history.pushState(null, "", picker.value);
     activate(picker.value, false);
+    // A sticky picker can be used several screens into an open transcript.
+    picker.closest(".workbench").scrollIntoView({block: "start"});
   });
   narrow.addEventListener("change", layout);
   if (window.ResizeObserver) new ResizeObserver(layout).observe(container.querySelector(".wrap"));
