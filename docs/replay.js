@@ -164,6 +164,7 @@ async function loadCardPair({ id, file, key, values, render }) {
     receipt.hidden = false;
     document.getElementById(id + "-runs").replaceChildren(...articles);
     status.hidden = true;
+    if (id === "status") showCardPreview(runs);
   } catch {
     status.textContent = "The card lookups could not be loaded. Read both runs in the transcript below.";
   }
@@ -397,19 +398,104 @@ async function loadComparison() {
   }
 }
 
-loadCardPair({
-  id: "status", file: "./v2-card-status.json", key: "card_status",
-  values: ["pending", "posted"], render: cardStatusRun,
-});
-loadCardPair({
-  id: "match", file: "./v2-order-match.json", key: "card_order",
-  values: [9000, 9001], render: orderMatchRun,
-});
-loadCardPair({
-  id: "card", file: "./v2-card-lookup.json", key: "payment_result",
-  values: ["posted", "unavailable"], render: cardLookupRun,
-});
-loadOrderPair();
-loadPenalties();
-loadComparison();
-loadReplays();
+// Both states come from the same pair as the detailed reports below.
+function showCardPreview(runs) {
+  const preview = document.querySelector("#card-preview");
+  const buttons = preview.querySelectorAll("button");
+  function select(status) {
+    const run = runs.find(item => item.card_status === status);
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(button.dataset.status === status));
+    }
+    document.querySelector("#card-verdict").textContent =
+      run.verified_payment ? "Payment verified" : "Awaiting payment";
+  }
+  for (const button of buttons) {
+    button.addEventListener("click", () => select(button.dataset.status));
+  }
+  select("pending");
+  preview.hidden = false;
+}
+
+// Start with ordinary section links. Only collapse the comparisons once
+// both navigation controls are ready and keep every transcript in the DOM.
+function comparisonNavigation() {
+  const nav = document.querySelector(".replay-nav");
+  const links = Array.from(nav.querySelectorAll("a"));
+  const panels = links.map(link => document.getElementById(link.hash.slice(1)));
+  const picker = document.querySelector("#picker");
+  const next = document.querySelector("#next-pair");
+  const container = document.querySelector("#replays");
+  const narrow = matchMedia("(max-width: 68rem)");
+  const label = document.querySelector('label[for="picker"]');
+  for (const link of links) picker.add(new Option(link.textContent, link.hash));
+
+  function layout() {
+    const available = container.querySelector(".wrap").clientWidth;
+    const compact = narrow.matches && available >= 17 * parseFloat(getComputedStyle(picker).fontSize);
+    picker.hidden = label.hidden = !compact;
+    nav.hidden = compact;
+  }
+  function activate(hash, move) {
+    const target = document.getElementById(hash.slice(1));
+    const selected = panels.findIndex(panel => panel.contains(target));
+    if (selected < 0) return;
+    panels.forEach((panel, index) => {
+      panel.hidden = index !== selected;
+      if (index === selected) links[index].setAttribute("aria-current", "location");
+      else links[index].removeAttribute("aria-current");
+    });
+    picker.value = links[selected].hash;
+    const following = links[(selected + 1) % links.length];
+    next.href = following.hash;
+    next.textContent = "Next comparison · " + following.textContent.split(" · ")[1] + " →";
+    next.hidden = false;
+    if (move && target === panels[selected]) {
+      container.scrollIntoView({block: "start"});
+    }
+  }
+  function follow(event) {
+    const link = event.target.closest("a");
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey) return;
+    if (!links.some(item => item.hash === link.hash)) return;
+    // Make the target available before the browser navigates to its hash.
+    event.preventDefault();
+    if (link.hash !== location.hash) history.pushState(null, "", link.hash);
+    activate(link.hash, true);
+    if (!nav.contains(link)) container.focus({preventScroll: true});
+  }
+
+  document.querySelector("main").addEventListener("click", follow);
+  picker.addEventListener("change", () => {
+    if (location.hash !== picker.value) history.pushState(null, "", picker.value);
+    activate(picker.value, false);
+  });
+  narrow.addEventListener("change", layout);
+  if (window.ResizeObserver) new ResizeObserver(layout).observe(container.querySelector(".wrap"));
+  window.addEventListener("hashchange", () => activate(location.hash || links[0].hash, Boolean(location.hash)));
+  layout();
+  activate(links[0].hash, false);
+  activate(location.hash, false);
+  return () => activate(location.hash, false);
+}
+
+const restoreComparison = comparisonNavigation();
+Promise.all([
+  loadCardPair({
+    id: "status", file: "./v2-card-status.json", key: "card_status",
+    values: ["pending", "posted"], render: cardStatusRun,
+  }),
+  loadCardPair({
+    id: "match", file: "./v2-order-match.json", key: "card_order",
+    values: [9000, 9001], render: orderMatchRun,
+  }),
+  loadCardPair({
+    id: "card", file: "./v2-card-lookup.json", key: "payment_result",
+    values: ["posted", "unavailable"], render: cardLookupRun,
+  }),
+  loadOrderPair(),
+  loadPenalties(),
+  loadComparison(),
+  loadReplays(),
+]).then(restoreComparison);
